@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deliveryverse | Mission 01</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101322;color:#f4f1eb;font:16px/1.6 system-ui,sans-serif}
+main{max-width:850px;margin:auto;padding:28px 20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-weight:900;letter-spacing:3px;color:#a9f0df}
+.tag{font-size:12px;color:#b6b8c9}
+h1{font-size:clamp(32px,7vw,58px);line-height:1.05;margin:25px 0 8px}
+h2{font-size:21px}
+.panel{background:#1b2034;border:1px solid #343b56;border-radius:18px;padding:20px;margin:18px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:#252b42;padding:12px;border-radius:12px;text-align:center}
+.stat b{display:block;font-size:23px;color:#a9f0df}
+.stat small{font-size:11px;color:#b6b8c9}
+button{background:#a9f0df;color:#101322;border:0;border-radius:12px;padding:13px 16px;font-weight:750;cursor:pointer;text-align:left;width:100%;margin:7px 0}
+button:hover{transform:translateY(-2px);background:#d0fff2}
+button.secondary{background:#303750;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.choice{border:1px solid #454e6c;border-radius:13px;padding:13px;margin:10px 0}
+.choice p{margin:4px 0;color:#c1c6d6;font-size:14px}
+.label{color:#f6bd72;font-size:12px;font-weight:800;letter-spacing:1px}
+#feedback{min-height:70px;color:#d5d8e4}
+footer{color:#858ba4;font-size:12px;margin-top:30px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">DELIVERYVERSE</div><div class="tag">A TPM SURVIVAL SIMULATOR</div></header>
+<div class="label">SECTOR 01 / PRODUCT BOULEVARD</div>
+<h1>The Four-Week Promise<span style="color:#a9f0df">.</span></h1>
+<p style="color:#b6b8c9">A deadline is a promise. An estimate is a reality check. Your job is to make them meet.</p>
+
+<div class="stats">
+<div class="stat"><b id="time">4</b><small>WEEKS LEFT</small></div>
+<div class="stat"><b id="trust">65</b><small>STAKEHOLDER TRUST</small></div>
+<div class="stat"><b id="quality">75</b><small>QUALITY</small></div>
+<div class="stat"><b id="capacity">100</b><small>TEAM CAPACITY</small></div>
+</div>
+
+<section class="panel">
+<div class="label">MISSION BRIEFING</div>
+<h2 id="heading">The CEO has entered the chat.</h2>
+<p id="story">The company has announced a major feature launch in four weeks. Product wants the entire scope. Engineering estimates eight weeks. Sales has already told three strategic customers that it is coming.</p>
+<p id="feedback">Your first move matters. Investigate before you promise anything.</p>
+<div id="choices"></div>
+</section>
+
+<section class="panel">
+<div class="label">MISSION LOG</div>
+<div id="log">No decisions made yet. The calm before the Jira storm.</div>
+</section>
+<footer>DELIVERYVERSE // Every decision has a cost. Sometimes the cost is another meeting.</footer>
+</main>
+<script>
+const initial={time:4,trust:65,quality:75,capacity:100,step:0,log:[]};
+let s={...initial};
+const $=id=>document.getElementById(id);
+function stats(){
+$("time").textContent=s.time;
+$("trust").textContent=s.trust;
+$("quality").textContent=s.quality;
+$("capacity").textContent=s.capacity;
+$("log").innerHTML=s.log.map(x=>"• "+x).join("<br>")||"No decisions made yet.";
+}
+const missions=[
+{
+heading:"The CEO has entered the chat.",
+story:"The company has announced a major feature launch in four weeks. Product wants the entire scope. Engineering estimates eight weeks. Sales has already told three strategic customers that it is coming.",
+feedback:"What do you do first?",
+choices:[
+["Commit to the date. Figure it out later.","You gain executive confidence temporarily. The team is now under pressure.",{trust:8,capacity:-18,quality:-8},1],
+["Break down scope, dependencies and estimates with Engineering and Product.","You understand what is actually feasible. It takes time, but creates a shared baseline.",{time:-1,trust:5,capacity:-4},2],
+["Immediately escalate that the date is impossible.","You raise the risk early, but have not yet brought a recovery proposal.",{trust:-5,capacity:0},2]
+]},
+{
+heading:"The scope negotiation.",
+story:"Engineering identifies two major dependencies. One is owned by another team. Product insists both features are essential. Your investigation suggests one feature drives most of the customer value.",
+feedback:"How do you approach Product?",
+choices:[
+["Negotiate a four-week MVP with the highest-value feature.","You create a smaller launch with a measurable outcome.",{trust:9,quality:5,capacity:8},3],
+["Ask Engineering to parallelise everything.","Parallel work may help, but dependency and integration risk remain.",{capacity:-20,quality:-12,trust:-3},3],
+["Move the launch date to eight weeks immediately.","You protect quality, but haven't explored whether a phased release is possible.",{time:0,trust:-8,quality:12},3]
+]},
+{
+heading:"The dependency surprise.",
+story:"The external team cannot deliver its API on time. The lead engineer says a temporary workaround is possible, but it introduces maintenance risk. Sales is asking for a customer demo next week.",
+feedback:"Choose your recovery strategy.",
+choices:[
+["Agree to a temporary workaround with monitoring, ownership and removal criteria.","A controlled workaround may protect the milestone, but creates explicit technical debt.",{capacity:-8,quality:-5,trust:8},4],
+["Wait for the proper API. No workaround.","You protect architecture, but risk missing the demo and launch window.",{time:-1,quality:10,trust:-8},4],
+["Ask the team to build a mock integration for the demo, not production.","You separate demonstration needs from production readiness.",{capacity:-4,trust:7,quality:5},4]
+]},
+{
+heading:"The launch readiness review.",
+story:"The build is ready for review. QA has found an edge case that could affect a small group of users. Product wants to launch. Engineering is uncomfortable. The CEO wants a go/no-go recommendation today.",
+feedback:"What is your recommendation?",
+choices:[
+["Launch to everyone. Fix the issue after release.","You hit the date, but expose customers to a known risk.",{trust:-15,quality:-25},5],
+["Block the launch until the defect is fixed and retested.","You prioritise safety and quality, but may miss the commercial window.",{trust:-4,quality:18},5],
+["Propose a guarded rollout with a defined exclusion, monitoring, rollback and go/no-go criteria.","You balance business urgency with controlled exposure, provided the defect is safe to isolate.",{trust:12,quality:8,capacity:-5},5]
+]}
+];
+function render(){
+stats();
+if(s.step>=5){finish();return}
+const m=missions[s.step];
+$("heading").textContent=m.heading;
+$("story").textContent=m.story;
+$("feedback").textContent=m.feedback;
+$("choices").innerHTML="";
+m.choices.forEach((c,i)=>{
+const b=document.createElement("button");
+b.className="secondary";
+b.innerHTML="<strong>"+String.fromCharCode(65+i)+". "+c[0]+"</strong><p style='font-weight:400;margin:5px 0 0'>"+c[1]+"</p>";
+b.onclick=()=>choose(c);
+$("choices").appendChild(b);
+});
+}
+function choose(c){
+const [title,explain,effect,next]=c;
+Object.keys(effect).forEach(k=>{s[k]=Math.max(0,Math.min(100,(s[k]||0)+effect[k]))});
+s.step=next;
+s.log.push(title+" — "+explain);
+$("feedback").textContent=explain;
+render();
+}
+function finish(){
+$("heading").textContent="Mission complete. Or is it?";
+$("story").textContent="The launch decision is yours. Your final score reflects the trade-offs you made, not just whether you hit the date.";
+$("choices").innerHTML="";
+const score=Math.round((s.trust+s.quality+s.capacity)/3);
+const verdict=score>=75?"Strong recovery. You balanced delivery and responsibility.":score>=55?"Mixed outcome. Some trade-offs need better management.":"The project survived. Your retrospective might not.";
+$("feedback").innerHTML="<h2>Delivery score: "+score+"/100</h2><strong>"+verdict+"</strong><p>Trust: "+s.trust+" | Quality: "+s.quality+" | Capacity: "+s.capacity+"</p><p>Now ask yourself: what information did you wish you had gathered earlier?</p>";
+const b=document.createElement("button");
+b.textContent="↻ Replay mission";
+b.onclick=()=>{s={...initial,log:[]};render()};
+$("choices").appendChild(b);
+}
+render();
+</script>
+</body>
+</html>
